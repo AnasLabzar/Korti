@@ -1,0 +1,30 @@
+{
+  "appId": "ma.korti.app",
+  "appName": "Korti",
+  "webDir": "www",
+  "backgroundColor": "#0f2f66",
+  "android": {
+    "backgroundColor": "#0f2f66"
+  },
+  "ios": {
+    "backgroundColor": "#0f2f66",
+    "contentInset": "never"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 2000,
+      "launchAutoHide": false,
+      "backgroundColor": "#0f2f66",
+      "showSpinner": false,
+      "androidScaleType": "CENTER_CROP"
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#0f2f66",
+      "overlaysWebView": false
+    },
+    "PushNotifications": {
+      "presentationOptions": ["badge", "sound", "alert"]
+    }
+  }
+}

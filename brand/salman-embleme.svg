@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240"><g>
+  <circle cx="120" cy="120" r="116" fill="#0F2F66"/>
+  <circle cx="120" cy="120" r="102.08" fill="none" stroke="#FFFFFF" stroke-width="4.06"/>
+  <circle cx="120" cy="120" r="92.80" fill="none" stroke="#D42F26" stroke-width="2.32" opacity="1"/>
+  <g>
+  <circle cx="120.00" cy="57.67" r="9.59" fill="#FFFFFF"/>
+  <rect x="93.63" y="66.06" width="52.74" height="15.58" rx="4.79" fill="#FFFFFF"/>
+  <clipPath id="em"><rect x="102.02" y="81.64" width="35.96" height="86.30"/></clipPath>
+  <rect x="102.02" y="81.64" width="35.96" height="86.30" fill="#FFFFFF"/>
+  <g clip-path="url(#em)"><path d="M102.02 16.91L137.98 -4.66V3.73L102.02 25.31Z" fill="#D42F26"/><path d="M102.02 33.70L137.98 12.12V20.51L102.02 42.09Z" fill="#1D4FA3"/><path d="M102.02 50.48L137.98 28.90V37.29L102.02 58.87Z" fill="#D42F26"/><path d="M102.02 67.26L137.98 45.68V54.07L102.02 75.65Z" fill="#1D4FA3"/><path d="M102.02 84.04L137.98 62.46V70.85L102.02 92.43Z" fill="#D42F26"/><path d="M102.02 100.82L137.98 79.25V87.64L102.02 109.21Z" fill="#1D4FA3"/><path d="M102.02 117.60L137.98 96.03V104.42L102.02 125.99Z" fill="#D42F26"/><path d="M102.02 134.38L137.98 112.81V121.20L102.02 142.77Z" fill="#1D4FA3"/><path d="M102.02 151.17L137.98 129.59V137.98L102.02 159.56Z" fill="#D42F26"/><path d="M102.02 167.95L137.98 146.37V154.76L102.02 176.34Z" fill="#1D4FA3"/><path d="M102.02 184.73L137.98 163.15V171.54L102.02 193.12Z" fill="#D42F26"/><path d="M102.02 201.51L137.98 179.93V188.32L102.02 209.90Z" fill="#1D4FA3"/><rect x="105.62" y="81.64" width="5.99" height="86.30" fill="#fff" opacity=".35"/></g>
+  <rect x="93.63" y="167.95" width="52.74" height="15.58" rx="4.79" fill="#FFFFFF"/>
+  <rect x="105.62" y="183.53" width="28.77" height="7.19" rx="3.60" fill="#FFFFFF"/>
+</g>
+</g></svg>

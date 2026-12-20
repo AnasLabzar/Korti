@@ -1,0 +1,24 @@
+{
+  "name": "Korti",
+  "short_name": "Korti",
+  "description": "Prenez votre numéro, suivez votre tour et votre carte fidélité.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f2f66",
+  "theme_color": "#0f2f66",
+  "lang": "fr",
+  "categories": ["lifestyle", "business"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Prendre un numéro", "short_name": "Numéro", "url": "./#client", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Ma carte fidélité", "short_name": "Carte", "url": "./#carte", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Espace coiffeur", "short_name": "Coiffeur", "url": "./#admin", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

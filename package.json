@@ -1,0 +1,28 @@
+{
+  "name": "korti",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Korti: file d'attente, carte fidélité et espace coiffeur (Android et iOS).",
+  "scripts": {
+    "sync": "cap sync",
+    "android": "cap sync android && cap open android",
+    "ios": "cap sync ios && cap open ios",
+    "icons": "capacitor-assets generate --iconBackgroundColor '#0f2f66' --iconBackgroundColorDark '#0c2756' --splashBackgroundColor '#0f2f66' --splashBackgroundColorDark '#0c2756'",
+    "apk": "cap sync android && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor-firebase/messaging": "8.6.0",
+    "@capacitor/android": "8.6.3",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.6.3",
+    "@capacitor/haptics": "8.0.2",
+    "@capacitor/ios": "8.6.3",
+    "@capacitor/splash-screen": "8.0.2",
+    "@capacitor/status-bar": "8.0.4",
+    "firebase": "12.6.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "8.6.3"
+  }
+}

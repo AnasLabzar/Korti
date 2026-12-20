@@ -1,0 +1,150 @@
+rules_version = '2';
+
+// Règles de sécurité Salon Salman (v3 : équipe avec rôles, succursales, Tap & Stamp, journal).
+// 1) Remplacez proprietaire@exemple.com par l'e-mail du propriétaire
+//    (le compte créé dans Firebase > Authentication > Users).
+//    Ce compte devient « Propriétaire » à sa première connexion. Il ajoute ensuite
+//    son équipe dans l'app : Réglages > Équipe & rôles.
+// 2) Collez ce fichier dans Firebase > Firestore Database > Règles, puis Publier
+//    (ou : firebase deploy --only firestore:rules).
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function email() { return signedIn() ? request.auth.token.get('email', '') : ''; }
+    function ownerEmail() { return email() in ['proprietaire@exemple.com']; }
+    function staffPath() { return /databases/$(database)/documents/staff/$(email()); }
+    function role() {
+      return ownerEmail() ? 'owner'
+        : (email() != '' && exists(staffPath()) ? get(staffPath()).data.role : 'none');
+    }
+    function isStaff() { return role() in ['owner', 'manager', 'barber', 'viewer']; }
+    function canOperate() { return role() in ['owner', 'manager', 'barber']; }
+    function canManage() { return role() in ['owner', 'manager']; }
+    function isOwner() { return role() == 'owner'; }
+
+    // Équipe : un document par e-mail, avec le nom et le rôle.
+    match /staff/{mail} {
+      allow get: if canManage() || email() == mail;
+      allow list: if canManage();
+      allow create, update, delete: if isOwner();
+    }
+
+    match /shops/{shopId} {
+      // Nom, services, prix, infos, ouvert/fermé : visibles par tous.
+      allow read: if true;
+      allow create, delete: if canManage();
+      allow update: if canManage()
+        // Le coiffeur peut ouvrir/fermer et faire avancer le compteur.
+        || (canOperate() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['open', 'day', 'last', 'hints']))
+        // Un client peut seulement avancer le compteur de numéros de 1.
+        || (signedIn()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['day', 'last'])
+          && ((request.resource.data.day == resource.data.day && request.resource.data.last == resource.data.last + 1)
+            || (request.resource.data.day != resource.data.day && request.resource.data.last == 1)));
+
+      // Tickets publics : numéro, service, statut. Pas de nom ni de téléphone.
+      match /tickets/{ticketId} {
+        allow read: if true;
+        allow create: if canOperate() || (
+          signedIn()
+          && request.resource.data.keys().hasOnly(['n', 'day', 'status', 'svc', 'svcName', 'dur', 'price', 'order', 'createdAt', 'uid', 'src'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.status == 'waiting'
+          && request.resource.data.src == 'qr'
+          && get(/databases/$(database)/documents/shops/$(shopId)).data.open == true
+          && request.resource.data.n == getAfter(/databases/$(database)/documents/shops/$(shopId)).data.last
+        );
+        // Le client peut seulement annuler son numéro ou dire « J'arrive ».
+        allow update: if canOperate() || (
+          signedIn()
+          && resource.data.uid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'ack', 'ackAt'])
+          && (request.resource.data.status == resource.data.status
+            || (resource.data.status == 'waiting' && request.resource.data.status == 'cancelled'))
+        );
+        allow delete: if canOperate();
+      }
+
+      // Données privées : prénom et téléphone. Seuls l'équipe et le client lui-même les lisent.
+      match /private/{ticketId} {
+        allow read: if isStaff() || (signedIn() && resource.data.uid == request.auth.uid);
+        allow create: if canOperate() || (
+          signedIn()
+          && request.resource.data.keys().hasOnly(['name', 'phone', 'uid', 'day', 'refc', 'bday', 'consent'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.name is string && request.resource.data.name.size() <= 40
+          && request.resource.data.phone is string && request.resource.data.phone.size() <= 20
+          && request.resource.data.refc is string && request.resource.data.refc.size() <= 12
+          && request.resource.data.bday is string && request.resource.data.bday.size() <= 5
+          && request.resource.data.consent is bool
+          && existsAfter(/databases/$(database)/documents/shops/$(shopId)/tickets/$(ticketId))
+        );
+        // Le client peut seulement enregistrer le jeton de notification de son téléphone.
+        allow update: if canOperate() || (
+          signedIn()
+          && resource.data.uid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['push'])
+          && request.resource.data.push is string && request.resource.data.push.size() <= 4096
+        );
+        allow delete: if canOperate();
+      }
+
+      // Téléphones de l'équipe qui reçoivent les notifications (app native).
+      match /admins/{token} {
+        allow read, write: if isStaff();
+      }
+
+      // Fiches clients (fidélité, historique, notes) : équipe seulement.
+      match /customers/{key} {
+        allow read: if isStaff();
+        allow create, update: if canOperate();
+        allow delete: if canManage();
+      }
+
+      // Statistiques par jour pour l'onglet Analyse.
+      match /stats/{day} {
+        allow read: if isStaff();
+        allow write: if canOperate();
+      }
+
+      // Cartes fidélité publiques : lisibles avec leur lien secret, jamais listées.
+      match /cards/{token} {
+        allow get: if true;
+        allow list: if false;
+        allow create, update: if canOperate();
+        allow delete: if canManage();
+      }
+
+      // Journal : on ajoute des lignes, personne ne peut les modifier ni les effacer.
+      match /journal/{id} {
+        allow read: if isStaff();
+        allow create: if isStaff()
+          && request.resource.data.keys().hasOnly(['at', 'br', 't', 'who', 'c', 'n', 'd', 'src'])
+          && request.resource.data.t is string && request.resource.data.t.size() <= 20
+          && request.resource.data.who is string && request.resource.data.who.size() <= 60;
+        allow update, delete: if false;
+      }
+
+      // Tap & Stamp : session ouverte par l'équipe (2 minutes), lisible par tous.
+      match /tap/{doc} {
+        allow read: if true;
+        allow write: if canOperate();
+      }
+
+      // Demandes de tampon envoyées par le téléphone du client pendant une session.
+      match /claims/{id} {
+        allow read: if isStaff() || (signedIn() && resource.data.uid == request.auth.uid);
+        allow create: if signedIn()
+          && request.resource.data.keys().hasOnly(['card', 'at', 'sid', 'uid'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.card is string && request.resource.data.card.size() <= 40
+          && request.resource.data.sid is string && request.resource.data.sid.size() <= 40
+          && get(/databases/$(database)/documents/shops/$(shopId)/tap/session).data.until > request.time.toMillis();
+        allow update: if canOperate() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['result']);
+        allow delete: if canOperate();
+      }
+    }
+  }
+}
